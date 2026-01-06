@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Crossway – test linii</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { margin: 0; }
+    #map { height: 100vh; width: 100vw; }
+  </style>
+<link rel="icon" href="favicon.ico" type="image/x-icon" />
+</head>
+<body>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map("map").setView([52.102, 19.94], 14);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "© OpenStreetMap"
+}).addTo(map);
+
+const API_URL =
+  "http://127.0.0.1:5002/crossway-ed6fd/us-central1/getRoute" +
+  "?driverStart=52.1002,19.9207" +
+  "&driverEnd=52.1038,19.9718" +
+  "&passengerStart=52.1030,19.9230" +
+  "&passengerEnd=52.1024,19.9614";
+
+
+fetch(API_URL)
+  .then(res => res.json())
+  .then(data => {
+    const driverPath = (data.driverRoute || []).map(p => [p.lat, p.lng]);
+    const passengerPath = (data.passengerRoute || []).map(p => [p.lat, p.lng]);
+    const sharedPath = (data.variants.A.commonRoute || []).map(p => [p.lat, p.lng]);
+
+    L.polyline(driverPath, { color: "blue", weight: 5 }).addTo(map);
+    L.polyline(passengerPath, { color: "red", weight: 5 }).addTo(map);
+    L.polyline(sharedPath, { color: "green", weight: 7 }).addTo(map);
+  })
+  .catch(err => console.error("Błąd API:", err));
+</script>
+
+</body>
+</html>
